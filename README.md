@@ -1,67 +1,125 @@
 # Ihsan Website
 
-Marketing site for the Ihsan iOS app. Built with Next.js (App Router), TypeScript, Tailwind CSS, and Framer Motion.
+Marketing site and feedback portal for the Ihsan iOS app. Built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, and Supabase.
+
+## Stack
+
+- **Framework**: Next.js 15 App Router, React 19, TypeScript
+- **Styling**: Tailwind CSS + custom glass design system
+- **Animation**: Framer Motion
+- **Database**: Supabase (Postgres) via service-role client
+- **Email**: Gmail SMTP via Nodemailer (bug screenshots attached, not stored)
+- **Observability**: Vercel Analytics + Speed Insights
+- **Hosting**: Vercel (recommended)
 
 ## Quick start
 
 ```bash
 npm install
+cp .env.local .env.local  # populate the values below
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Open http://localhost:3000.
+
+### Environment variables (`.env.local`)
+
+| Var | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Base URL used inside notification emails to build the `Open in admin: <url>/admin?highlight=…` deep links. Localhost in dev, production URL in prod. |
+| `SUPABASE_URL` | Supabase project URL. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service-role key — server-only, bypasses RLS. Never expose. |
+| `ADMIN_PASSWORD` | What you type at `/admin/login`. |
+| `ADMIN_SESSION_SECRET` | 32+ char random string used to sign the admin session cookie. Rotate to log all admins out. |
+| `GMAIL_USER` | Gmail address that sends notifications (e.g. `ihsanreach@gmail.com`). Requires 2FA + an [App Password](https://myaccount.google.com/apppasswords). |
+| `GMAIL_APP_PASSWORD` | The 16-character Gmail app password. |
+| `FEATURE_REQUEST_NOTIFY_TO` | Recipient address — defaults to `ihsanreach@gmail.com`. |
+| `FEATURE_REQUEST_NOTIFY_FROM_NAME` | Display name in the `From:` header. |
+
+## Database setup (one-time)
+
+In the Supabase SQL editor, run [`supabase/schema.sql`](supabase/schema.sql) then [`supabase/seed.sql`](supabase/seed.sql). Re-running seeds is idempotent.
+
+RLS can stay enabled on both tables — the server uses the service-role key, which bypasses RLS.
+
+## Routes
+
+### Public
+- `/` — home (hero, phone showcase, download CTA)
+- `/about` — story + Hadith of Jibrīl + principles + timeline
+- `/privacy` — privacy policy
+- `/feature-request` — browse / vote / comment / submit; list + board views
+
+### Admin (hidden)
+- `/admin/login` — password form; not linked anywhere on the public site
+- `/admin` — dashboard. Returns a real 404 to unauthenticated visitors. Status changes, replies, delete, plus `?highlight=<id>` deep-link from emails.
+
+### API
+- `POST /api/feature-requests` — create request (JSON, or multipart when a bug screenshot is attached)
+- `POST /api/feature-requests/[id]/vote` — upvote/downvote
+- `POST /api/feature-requests/[id]/comments` — add public comment
+- `POST /api/admin/login` / `POST /api/admin/logout` — admin session
+- `PATCH /api/admin/feature-requests/[id]` — update status (admin)
+- `DELETE /api/admin/feature-requests/[id]` — remove request (admin)
+- `POST /api/admin/feature-requests/[id]/comments` — reply as Ihsan team (admin)
+- `GET /api/keepalive` — cheap one-row read for an external cron to keep the Supabase free-tier project from auto-pausing
+
+## Notifications
+
+Every interaction emails `FEATURE_REQUEST_NOTIFY_TO`:
+- **New submission** — body, label, attribution; bug screenshots are attached and never persisted.
+- **Comment / reply** — sender and body.
+- **Upvote** — fires on every `+1` (downvotes are silent).
+
+Each email contains an `Open in admin: <NEXT_PUBLIC_SITE_URL>/admin?highlight=<id>` link.
 
 ## Folder structure
 
 ```
 src/
-├── app/                       # Next.js App Router pages
-│   ├── layout.tsx             # Root layout (Navbar, Footer, ambient bg)
-│   ├── page.tsx               # Home page
-│   ├── globals.css            # Tailwind base + global styles
-│   ├── feature-request/       # /feature-request page (stub for Phase 2 form)
-│   └── privacy/               # /privacy page (stub)
+├── app/
+│   ├── layout.tsx               # Root layout, Vercel Analytics + Speed Insights
+│   ├── page.tsx                 # Home
+│   ├── about/                   # /about
+│   ├── privacy/                 # /privacy
+│   ├── feature-request/         # /feature-request
+│   ├── admin/                   # /admin + /admin/login (gated)
+│   └── api/                     # API routes (public + admin + keepalive)
 │
 ├── components/
-│   ├── ui/                    # Reusable design-system primitives
-│   │   ├── GlassCard.tsx
-│   │   ├── Button.tsx
-│   │   └── AmbientBackground.tsx
-│   ├── layout/                # Top-level layout components
-│   │   ├── Navbar.tsx
-│   │   ├── Footer.tsx
-│   │   ├── DownloadButton.tsx
-│   │   └── FloatingDownloadCTA.tsx
-│   └── home/                  # Home-page-specific sections
-│       ├── Hero.tsx
-│       ├── PhoneShowcase.tsx  # Phone + orbiting feature pills / mobile carousel
-│       ├── PhoneFrame.tsx
-│       └── FeatureOrb.tsx
+│   ├── ui/                      # Design-system primitives (GlassCard, PageEnter, etc.)
+│   ├── layout/                  # Navbar, Footer, FloatingDownloadCTA
+│   ├── home/                    # Hero, PhoneShowcase, etc.
+│   ├── about/                   # Principles, Timeline
+│   ├── feature-request/         # Cards, SubmitForm, FeatureDetail
+│   └── admin/                   # AdminApp, AdminFeatureRow, AdminLoginForm
 │
-└── lib/                       # Pure-data and helpers (no React)
-    ├── constants.ts           # Site config: name, tagline, App Store URL, email
-    ├── features.ts            # Feature data shown in the home showcase
-    └── cn.ts                  # `cn()` className helper
+└── lib/
+    ├── supabase.ts              # Service-role client (server-only)
+    ├── feature-requests.ts      # Types + label/status metadata
+    ├── feature-requests-store.ts# Supabase queries
+    ├── feature-requests-email.ts# Gmail SMTP notifications
+    ├── admin-auth.ts            # HMAC-signed session cookies
+    ├── constants.ts             # Site config
+    └── ...                      # cn, features, timeline
+supabase/
+├── schema.sql
+└── seed.sql
 ```
 
-## Placeholders to update
+## Deployment
 
-The following are marked with `TEMP` comments in code:
+The site deploys to Vercel with zero config. Push to `main` triggers a production build; PR branches get preview URLs automatically.
 
-- `src/lib/constants.ts` — `tagline`, `description`, `email`, `appStoreUrl`
-- `src/lib/features.ts` — feature copy and icons
-- `src/app/privacy/page.tsx` — privacy policy body
-- `public/icon.png` — drop the app icon here; it's referenced by the root layout
-
-## Future phases
-
-- **Phase 2** — feature-request form with backend (Next.js API route + DB/email service).
-- **Phase 3** — analytics, blog/changelog, possibly auth for tracking requests.
-
-Backend will live alongside the frontend in `src/app/api/*` (Next.js API routes), keeping a single deployable surface.
+1. Import the repo on vercel.com.
+2. Add every env var from the table above in the import screen.
+3. Click Deploy.
+4. After the first deploy, set `NEXT_PUBLIC_SITE_URL` to the live URL and redeploy.
+5. In **Vercel → Analytics** and **Speed Insights** tabs, click **Enable** for each (they activate the components already in `app/layout.tsx`).
+6. Add a cron job at cron-job.org (or UptimeRobot / Vercel Cron) pointing at `https://your-domain/api/keepalive` every 3 days so the Supabase free-tier project doesn't auto-pause after 7 days idle.
 
 ## Design system
 
 - **Palette**: deep ink black (`ink.950` → `ink.700`) + warm gold (`gold.200` → `gold.600`). See `tailwind.config.ts`.
 - **Material**: backdrop-blur glass cards (`<GlassCard>`), subtle borders, soft inner highlights.
-- **Motion**: Framer Motion for hero/section reveals, autoplay feature rotation, hover micro-interactions.
+- **Motion**: Framer Motion for hero/section reveals, page-enter fade-up (`<PageEnter>`), autoplay feature rotation, hover micro-interactions.
