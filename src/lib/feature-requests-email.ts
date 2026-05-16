@@ -1,4 +1,3 @@
-import nodemailer, { type Transporter } from "nodemailer";
 import type { FeatureComment, FeatureRequest } from "./feature-requests";
 import { getLabel, STATUS_META } from "./feature-requests";
 
@@ -7,10 +6,17 @@ export type EmailAttachment = {
   content: string; // base64
 };
 
-type SendPayload = {
+type ResendAttachment = {
+  filename: string;
+  content: string; // base64
+};
+
+type ResendPayload = {
+  from: string;
+  to: string;
   subject: string;
   text: string;
-  attachments?: { filename: string; content: string; encoding: "base64" }[];
+  attachments?: ResendAttachment[];
 };
 
 function siteUrl(): string {
@@ -25,50 +31,34 @@ function adminLink(id: string): string {
   return `${siteUrl().replace(/\/$/, "")}/admin?highlight=${id}`;
 }
 
-let cachedTransport: Transporter | null = null;
-
-function transport(): Transporter | null {
-  if (cachedTransport) return cachedTransport;
-  const user = process.env.GMAIL_USER;
-  const pass = process.env.GMAIL_APP_PASSWORD;
-  if (!user || !pass) return null;
-  cachedTransport = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: { user, pass },
-  });
-  return cachedTransport;
-}
-
-async function send(payload: SendPayload): Promise<void> {
-  const t = transport();
+async function send(payload: Omit<ResendPayload, "from" | "to">): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.FEATURE_REQUEST_NOTIFY_TO ?? "ihsanreach@gmail.com";
+  const from =
+    process.env.FEATURE_REQUEST_NOTIFY_FROM ?? "Ihsan <onboarding@resend.dev>";
 
-  if (!t) {
+  if (!apiKey) {
     console.warn(
-      "[feature-requests] Skipping email — set GMAIL_USER and GMAIL_APP_PASSWORD to enable."
+      "[feature-requests] Skipping email — set RESEND_API_KEY to enable."
     );
     return;
   }
 
-  const fromName = process.env.FEATURE_REQUEST_NOTIFY_FROM_NAME ?? "Ihsan";
-  const fromAddress = process.env.GMAIL_USER ?? "";
-
   try {
-    await t.sendMail({
-      from: `${fromName} <${fromAddress}>`,
-      to,
-      subject: payload.subject,
-      text: payload.text,
-      attachments: payload.attachments?.map((a) => ({
-        filename: a.filename,
-        content: a.content,
-        encoding: a.encoding,
-      })),
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({ from, to, ...payload } satisfies ResendPayload),
     });
+    if (!res.ok) {
+      const body = await res.text();
+      console.error("[feature-requests] Resend failed:", res.status, body);
+    }
   } catch (err) {
-    console.error("[feature-requests] Gmail SMTP send failed:", err);
+    console.error("[feature-requests] Resend threw:", err);
   }
 }
 
@@ -99,9 +89,7 @@ export async function notifySubmission(
   await send({
     subject,
     text: lines.join("\n"),
-    attachments: attachment
-      ? [{ ...attachment, encoding: "base64" }]
-      : undefined,
+    attachments: attachment ? [attachment] : undefined,
   });
 }
 
