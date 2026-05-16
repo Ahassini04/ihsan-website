@@ -112,7 +112,7 @@ export async function create(input: CreateInput): Promise<FeatureRequest> {
       title: input.title,
       body: input.body,
       label: input.label,
-      status: "considering",
+      status: "declined",
       username: input.username,
       email: input.email ?? null,
       anonymous: input.anonymous,

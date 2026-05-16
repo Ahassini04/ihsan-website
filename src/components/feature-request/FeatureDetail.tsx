@@ -227,18 +227,12 @@ function CommentBubble({ comment }: { readonly comment: FeatureComment }) {
       )}
     >
       <div className="flex items-center gap-2 text-[11px] mb-1">
-        <span
-          className={cn(
-            "font-medium",
-            comment.isAdmin ? "text-gold-100" : "text-white/85"
-          )}
-        >
-          {comment.username}
-        </span>
-        {comment.isAdmin && (
+        {comment.isAdmin ? (
           <span className="inline-flex items-center rounded-full bg-gold-gradient px-2 py-0.5 text-[10px] font-semibold text-ink-950">
             Ihsan team
           </span>
+        ) : (
+          <span className="font-medium text-white/85">{comment.username}</span>
         )}
         <span className="text-white/35">·</span>
         <span className="text-white/40">{timeAgo(comment.createdAt)}</span>

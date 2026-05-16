@@ -107,9 +107,6 @@ export function AdminApp({
     router.refresh();
   }
 
-  const filtersActive =
-    statusFilter.size > 0 || labelFilter.size > 0 || query.trim().length > 0;
-
   return (
     <main className="relative pt-20 pb-24 min-h-screen">
       <div className="mx-auto max-w-5xl px-6">
@@ -207,8 +204,9 @@ export function AdminApp({
             </div>
           </div>
           <div className="h-px bg-white/[0.06]" />
+          {/* Status row */}
           <div className="flex flex-wrap items-center gap-1.5 px-3 py-2.5">
-            <span className="text-[11px] uppercase tracking-wider text-white/40 mr-1">
+            <span className="text-[11px] uppercase tracking-wider text-white/40 mr-1 w-12 shrink-0">
               Status
             </span>
             {ALL_STATUSES.map((s) => {
@@ -231,7 +229,21 @@ export function AdminApp({
                 </button>
               );
             })}
-            <span className="text-[11px] uppercase tracking-wider text-white/40 ml-3 mr-1">
+            {statusFilter.size > 0 && (
+              <button
+                type="button"
+                onClick={() => setStatusFilter(new Set())}
+                className="ml-auto inline-flex items-center gap-1 text-[11px] text-white/55 hover:text-white transition"
+              >
+                <X className="h-3 w-3" /> Clear
+              </button>
+            )}
+          </div>
+
+          <div className="h-px bg-white/[0.06]" />
+          {/* Label row */}
+          <div className="flex flex-wrap items-center gap-1.5 px-3 py-2.5">
+            <span className="text-[11px] uppercase tracking-wider text-white/40 mr-1 w-12 shrink-0">
               Label
             </span>
             {LABELS.map((l) => {
@@ -252,15 +264,11 @@ export function AdminApp({
                 </button>
               );
             })}
-            {filtersActive && (
+            {labelFilter.size > 0 && (
               <button
                 type="button"
-                onClick={() => {
-                  setStatusFilter(new Set());
-                  setLabelFilter(new Set());
-                  setQuery("");
-                }}
-                className="ml-auto inline-flex items-center gap-1 text-[11px] text-white/55 hover:text-white"
+                onClick={() => setLabelFilter(new Set())}
+                className="ml-auto inline-flex items-center gap-1 text-[11px] text-white/55 hover:text-white transition"
               >
                 <X className="h-3 w-3" /> Clear
               </button>

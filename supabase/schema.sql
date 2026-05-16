@@ -8,7 +8,7 @@ create table if not exists feature_requests (
   title        text not null,
   body         text not null,
   label        text not null,
-  status       text not null default 'considering',
+  status       text not null default 'declined',
   username     text not null,
   email        text,
   anonymous    boolean not null default false,
