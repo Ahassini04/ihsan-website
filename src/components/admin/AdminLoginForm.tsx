@@ -1,11 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
+
+// Only allow same-origin relative redirects to prevent open-redirect abuse.
+function safeNext(next: string | null): string {
+  if (!next) return "/admin";
+  if (!next.startsWith("/") || next.startsWith("//")) return "/admin";
+  return next;
+}
 
 export function AdminLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -26,7 +35,7 @@ export function AdminLoginForm() {
         setError(json.error ?? "Incorrect password.");
         return;
       }
-      router.replace("/admin");
+      router.replace(next);
       router.refresh();
     } catch {
       setError("Network hiccup — try again.");

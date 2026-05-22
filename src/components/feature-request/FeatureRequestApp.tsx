@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Check,
   ChevronDown,
@@ -64,10 +65,23 @@ export function FeatureRequestApp({
   const [formOpen, setFormOpen] = useState(false);
   const [detail, setDetail] = useState<FeatureRequest | null>(null);
   const [voted, setVoted] = useState<Set<string>>(new Set());
+  const searchParams = useSearchParams();
+  const highlightId = searchParams.get("id");
+  const openedHighlightRef = useRef(false);
 
   useEffect(() => {
     setVoted(readVotes());
   }, []);
+
+  // Auto-open the detail view when arriving from an email link (?id=…)
+  useEffect(() => {
+    if (!highlightId || openedHighlightRef.current) return;
+    const match = items.find((i) => i.id === highlightId);
+    if (match) {
+      setDetail(match);
+      openedHighlightRef.current = true;
+    }
+  }, [highlightId, items]);
 
   // Refresh from server once on mount so votes stay live across sessions
   useEffect(() => {

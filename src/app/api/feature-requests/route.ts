@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { create, readAll } from "@/lib/feature-requests-store";
 import {
   notifySubmission,
@@ -150,7 +150,7 @@ export async function POST(req: Request) {
     email: v.email && !v.anonymous ? v.email : undefined,
   });
 
-  notifySubmission(item, attachment).catch(() => {});
+  after(() => notifySubmission(item, attachment).catch(() => {}));
 
   return NextResponse.json({ item }, { status: 201 });
 }

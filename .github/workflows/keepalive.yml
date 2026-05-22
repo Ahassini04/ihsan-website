@@ -1,0 +1,18 @@
+name: keepalive
+
+on:
+  schedule:
+    # Every 3 days at 14:00 UTC. Supabase free tier pauses after ~7 days idle;
+    # 3 days leaves margin in case a run is skipped (GitHub may delay or drop
+    # scheduled runs during high load).
+    - cron: "0 14 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping keepalive endpoint
+        run: |
+          curl --fail --show-error --silent --retry 3 --retry-delay 30 \
+            https://www.ihsanpath.com/api/keepalive

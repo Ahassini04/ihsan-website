@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { addComment } from "@/lib/feature-requests-store";
 import { notifyComment } from "@/lib/feature-requests-email";
 
@@ -50,7 +50,7 @@ export async function POST(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  notifyComment(result.item, result.comment).catch(() => {});
+  after(() => notifyComment(result.item, result.comment).catch(() => {}));
 
   return NextResponse.json(result, { status: 201 });
 }

@@ -2,6 +2,10 @@
  * Cloudflare Workers deploy config for the Ihsan website.
  * Built via @opennextjs/cloudflare from the Next.js App Router app.
  *
+ * Sensitive values (RESEND_API_KEY, SUPABASE_SERVICE_ROLE_KEY,
+ * ADMIN_PASSWORD, ADMIN_SESSION_SECRET, SUPABASE_URL) are uploaded as
+ * Worker secrets via `wrangler secret put` — never committed here.
+ *
  * Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
  */
 {
@@ -10,11 +14,25 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-03-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "www.ihsanpath.com",
+      "zone_name": "ihsanpath.com",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "binding": "ASSETS",
     "directory": ".open-next/assets"
   },
   "observability": {
     "enabled": true
+  },
+  "keep_vars": true,
+  "vars": {
+    "SITE_URL": "https://www.ihsanpath.com",
+    "FEATURE_REQUEST_NOTIFY_TO": "ihsanreach@gmail.com",
+    "FEATURE_REQUEST_NOTIFY_FROM": "Ihsan <onboarding@resend.dev>"
   }
 }

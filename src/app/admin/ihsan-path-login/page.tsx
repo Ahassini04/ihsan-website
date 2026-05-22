@@ -4,8 +4,22 @@ import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminLoginPage() {
-  if (await isAdmin()) redirect("/admin");
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function safeNext(value: string | string[] | undefined): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/admin";
+  return raw;
+}
+
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  readonly searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const next = safeNext(params.next);
+  if (await isAdmin()) redirect(next);
 
   return (
     <main className="relative min-h-screen flex items-center justify-center px-6 py-20">

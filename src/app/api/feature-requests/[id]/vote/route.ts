@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { incrementVote } from "@/lib/feature-requests-store";
 import { notifyVote } from "@/lib/feature-requests-email";
 
@@ -24,7 +24,7 @@ export async function POST(
   }
 
   if (delta === 1) {
-    notifyVote(item).catch(() => {});
+    after(() => notifyVote(item).catch(() => {}));
   }
 
   return NextResponse.json({ item });
