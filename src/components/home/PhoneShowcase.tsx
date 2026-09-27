@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { FEATURES } from "@/lib/features";
 import { PhoneFrame } from "./PhoneFrame";
 import { FeatureOrb } from "./FeatureOrb";
@@ -11,12 +12,14 @@ const AUTOPLAY_MOBILE_MS = 4500;
 const AUTOPLAY_DESKTOP_MS = 6000;
 
 const ORBIT_POSITIONS = [
-  { top: "6%", left: "0%" },
-  { top: "6%", right: "0%" },
-  { top: "44%", left: "-4%" },
-  { top: "44%", right: "-4%" },
-  { top: "82%", left: "0%" },
-  { top: "82%", right: "0%" },
+  { top: "2%", left: "2%" },
+  { top: "2%", right: "2%" },
+  { top: "28%", left: "-3%" },
+  { top: "28%", right: "-3%" },
+  { top: "54%", left: "-3%" },
+  { top: "54%", right: "-3%" },
+  { top: "80%", left: "2%" },
+  { top: "80%", right: "2%" },
 ] as const;
 
 export function PhoneShowcase() {
@@ -123,7 +126,21 @@ export function PhoneShowcase() {
   };
   const handleTouchEnd = () => setPaused(false);
 
+  // A deliberate pick stops autoplay for the rest of this visit.
+  const selectFeature = (idx: number) => {
+    setInteracted(true);
+    setActive(idx);
+  };
+
   const activeFeature = useMemo(() => FEATURES[active], [active]);
+
+  // Warm the cache so switching features never flashes an empty screen.
+  useEffect(() => {
+    FEATURES.flatMap((f) => f.screenshots).forEach((src) => {
+      const img = new globalThis.Image();
+      img.src = src;
+    });
+  }, []);
 
   return (
     <section className="relative">
@@ -146,13 +163,28 @@ export function PhoneShowcase() {
                       key={f.id}
                       feature={f}
                       active={idx === active}
-                      onSelect={() => setActive(idx)}
+                      onSelect={() => selectFeature(idx)}
                       style={pos}
                     />
                   );
                 })}
               </div>
             </div>
+          </div>
+
+          <div className="mx-auto mt-6 h-12 max-w-md text-center">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={activeFeature.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="text-white/60 text-sm leading-relaxed"
+              >
+                {activeFeature.description}
+              </motion.p>
+            </AnimatePresence>
           </div>
         </div>
 
@@ -191,10 +223,7 @@ export function PhoneShowcase() {
                     <button
                       key={f.id}
                       data-idx={idx}
-                      onClick={() => {
-                        setInteracted(true);
-                        setActive(idx);
-                      }}
+                      onClick={() => selectFeature(idx)}
                       className="snap-center shrink-0 w-[78%] rounded-2xl border backdrop-blur-xl p-5 text-left"
                       style={{
                         // `--p` is owned entirely by the scroll handler; do
@@ -241,7 +270,7 @@ export function PhoneShowcase() {
                 {FEATURES.map((_, idx) => (
                   <button
                     key={idx}
-                    onClick={() => setActive(idx)}
+                    onClick={() => selectFeature(idx)}
                     aria-label={`Show feature ${idx + 1}`}
                     className={cn(
                       "h-1.5 rounded-full transition-all duration-300",

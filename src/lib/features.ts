@@ -1,11 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpenText,
+  CalendarDays,
+  ChartPie,
+  Clock,
   Compass,
   HeartHandshake,
-  Moon,
+  BellRing,
+  LayoutGrid,
   Sparkles,
-  Sunrise,
 } from "lucide-react";
 
 export type Feature = {
@@ -13,50 +15,73 @@ export type Feature = {
   title: string;
   description: string;
   icon: LucideIcon;
+  /** Dark-mode screenshots under /public. More than one cross-fade in turn. */
+  screenshots: string[];
 };
 
-// TEMP feature data — replace with real features once finalized.
 export const FEATURES: Feature[] = [
   {
     id: "prayer",
-    title: "Prayer Tracker",
+    title: "Prayer Times",
     description:
-      "Stay consistent with your daily prayers through a beautifully simple tracker.",
-    icon: Sunrise,
+      "Today's prayers at a glance, with the next one counting down and the Hijri date alongside.",
+    icon: Clock,
+    screenshots: ["/screenshots/prayer.webp"],
   },
   {
-    id: "quran",
-    title: "Quran Companion",
+    id: "widgets",
+    title: "Widgets",
     description:
-      "Read, reflect, and bookmark verses with elegant typography and translations.",
-    icon: BookOpenText,
+      "Prayer times on your Home Screen and Lock Screen, with the next prayer counting down, without opening the app.",
+    icon: LayoutGrid,
+    screenshots: ["/screenshots/widgets-home.webp", "/screenshots/widgets-lock.webp"],
+  },
+  {
+    id: "notifications",
+    title: "Notifications",
+    description:
+      "An adhan or gentle alert at each prayer time, with a reminder of its Sunnah prayers, plus optional reminders before or after.",
+    icon: BellRing,
+    screenshots: ["/screenshots/notification.webp"],
+  },
+  {
+    id: "tracker",
+    title: "Prayer Tracker",
+    description:
+      "Mark each prayer as jamā'ah, prayed, missed, or exempt, and see your week add up in simple charts.",
+    icon: ChartPie,
+    screenshots: ["/screenshots/tracker.webp"],
   },
   {
     id: "qibla",
     title: "Qibla Compass",
     description:
-      "Find direction wherever you are with a precision compass and smooth haptics.",
+      "Find the direction of the Kaaba anywhere, with haptics that tell you when you're facing it.",
     icon: Compass,
+    screenshots: ["/screenshots/qibla.webp"],
   },
   {
     id: "duas",
-    title: "Daily Du'as",
+    title: "Dua & Adhkar",
     description:
-      "Curated supplications for every moment, with audio and beautiful Arabic script.",
+      "Morning and evening adhkar and duas for every moment, in Arabic with translation, transliteration, and recited audio.",
     icon: HeartHandshake,
+    screenshots: ["/screenshots/duas.webp"],
   },
   {
-    id: "night",
-    title: "Night Mode",
+    id: "names",
+    title: "99 Names of Allah",
     description:
-      "A focused, distraction-free interface for late-night reflection and dhikr.",
-    icon: Moon,
-  },
-  {
-    id: "ihsan",
-    title: "Mindful Reminders",
-    description:
-      "Gentle nudges throughout the day to refocus your intention and presence.",
+      "Learn and reflect on each of the 99 Names, with their meanings. Swipe through them or search.",
     icon: Sparkles,
+    screenshots: ["/screenshots/names.webp"],
+  },
+  {
+    id: "calendar",
+    title: "Hijri Calendar",
+    description:
+      "Hijri dates alongside the Gregorian month, with prayer times, midnight, and the last third of the night for any day.",
+    icon: CalendarDays,
+    screenshots: ["/screenshots/calendar.webp"],
   },
 ];
