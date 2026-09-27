@@ -5,7 +5,7 @@ export const SITE = {
   tagline: "Path to excellence.",
   description:
     "Ihsan is a modern iOS companion for your spiritual journey — designed to help you build consistency, mindfulness, and purpose.", // TEMP
-  email: "hello@ihsanapp.com", // TEMP — replace with real contact email
+  email: "ihsanreach@gmail.com",
   appStoreUrl: "https://apps.apple.com/us/app/ihsan/id6498401513",
   social: {
     // Add when ready: twitter, instagram, etc.
