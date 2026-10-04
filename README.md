@@ -10,7 +10,7 @@ Marketing site and feedback portal for the Ihsan iOS app. Built with Next.js (Ap
 - **Database**: Supabase (Postgres) via service-role client
 - **Email**: Gmail SMTP via Nodemailer (bug screenshots attached, not stored)
 - **Observability**: Vercel Analytics + Speed Insights
-- **Hosting**: Vercel (recommended)
+- **Hosting**: Cloudflare Workers via OpenNext
 
 ## Quick start
 
@@ -109,14 +109,23 @@ supabase/
 
 ## Deployment
 
-The site deploys to Vercel with zero config. Push to `main` triggers a production build; PR branches get preview URLs automatically.
+The site runs on Cloudflare Workers (the `ihsan-website` Worker, serving
+www.ihsanpath.com), built with OpenNext. `.github/workflows/deploy.yml`
+builds and deploys on every push to `main`.
 
-1. Import the repo on vercel.com.
-2. Add every env var from the table above in the import screen.
-3. Click Deploy.
-4. After the first deploy, set `NEXT_PUBLIC_SITE_URL` to the live URL and redeploy.
-5. In **Vercel → Analytics** and **Speed Insights** tabs, click **Enable** for each (they activate the components already in `app/layout.tsx`).
-6. Add a cron job at cron-job.org (or UptimeRobot / Vercel Cron) pointing at `https://your-domain/api/keepalive` every 3 days so the Supabase free-tier project doesn't auto-pause after 7 days idle.
+One-time setup, in the Cloudflare account that owns ihsanpath.com:
+
+1. Create an API token from the **Edit Cloudflare Workers** template.
+2. Add two repository secrets: `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID` (from the account's Workers & Pages overview).
+3. Runtime secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
+   `RESEND_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`) are Worker
+   secrets, set once with `npx wrangler secret put <NAME>`. Deploys keep them.
+
+To deploy by hand instead: `npm run cf:build && npm run cf:deploy`.
+
+The keepalive workflow pings `/api/keepalive` every 3 days so the Supabase
+free-tier project doesn't pause.
 
 ## Design system
 

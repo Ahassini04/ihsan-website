@@ -1,0 +1,43 @@
+name: deploy
+
+# Builds the site with OpenNext and deploys it to the `ihsan-website` Worker
+# (www.ihsanpath.com) on every push to main.
+#
+# Needs two repository secrets, from the Cloudflare account that owns
+# ihsanpath.com:
+#   CLOUDFLARE_API_TOKEN   — "Edit Cloudflare Workers" token template
+#   CLOUDFLARE_ACCOUNT_ID  — shown on the account's Workers & Pages overview
+#
+# Runtime secrets (Supabase, Resend, admin) stay as Worker secrets in
+# Cloudflare; a deploy leaves them in place.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run cf:build
+
+      - name: Deploy
+        run: npm run cf:deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
