@@ -64,7 +64,7 @@ export const FEATURES: Feature[] = [
     id: "duas",
     title: "Dua & Adhkar",
     description:
-      "Morning and evening adhkar and duas for every moment, in Arabic with translation, transliteration, and recited audio.",
+      "Adhkar and duas for every moment, with translation and transliteration. Each word lights up as it's recited, and Auto Play reads a whole category.",
     icon: HeartHandshake,
     screenshots: ["/screenshots/duas.webp"],
   },
