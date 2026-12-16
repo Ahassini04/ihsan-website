@@ -1,22 +1,24 @@
 # Ihsan Website
 
-Marketing site and feedback portal for the Ihsan iOS app. Built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, and Supabase.
+The website for [Ihsan](https://apps.apple.com/us/app/ihsan/id6498401513), a prayer-times iOS app with 1,000+ downloads. Live at **[ihsanpath.com](https://www.ihsanpath.com)**.
+
+It has two parts: a marketing site for the app, and a public feature-request board where users submit ideas and bug reports, vote and comment, with a hidden admin dashboard for replying and updating status.
 
 ## Stack
 
-- **Framework**: Next.js 15 App Router, React 19, TypeScript
-- **Styling**: Tailwind CSS + custom glass design system
+- **Framework**: Next.js 15 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS with a custom glass design system
 - **Animation**: Framer Motion
-- **Database**: Supabase (Postgres) via service-role client
-- **Email**: Gmail SMTP via Nodemailer (bug screenshots attached, not stored)
-- **Observability**: Vercel Analytics + Speed Insights
-- **Hosting**: Cloudflare Workers via OpenNext
+- **Database**: Supabase (Postgres), queried server-side with the service-role key
+- **Email**: Resend API for admin notifications (bug screenshots are attached, never stored)
+- **Auth**: HMAC-signed session cookies for the admin dashboard
+- **Hosting**: Cloudflare Workers via OpenNext, deployed by GitHub Actions on every push to `main`
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.local .env.local  # populate the values below
+# create .env.local with the values below
 npm run dev
 ```
 
@@ -26,59 +28,58 @@ Open http://localhost:3000.
 
 | Var | Purpose |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Base URL used inside notification emails to build the `Open in admin: <url>/admin?highlight=…` deep links. Localhost in dev, production URL in prod. |
+| `SITE_URL` | Base URL used in notification emails to build `Open in admin: <url>/admin?highlight=<id>` links. Localhost in dev, the production URL in prod. |
 | `SUPABASE_URL` | Supabase project URL. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service-role key — server-only, bypasses RLS. Never expose. |
-| `ADMIN_PASSWORD` | What you type at `/admin/login`. |
-| `ADMIN_SESSION_SECRET` | 32+ char random string used to sign the admin session cookie. Rotate to log all admins out. |
-| `GMAIL_USER` | Gmail address that sends notifications (e.g. `ihsanreach@gmail.com`). Requires 2FA + an [App Password](https://myaccount.google.com/apppasswords). |
-| `GMAIL_APP_PASSWORD` | The 16-character Gmail app password. |
-| `FEATURE_REQUEST_NOTIFY_TO` | Recipient address — defaults to `ihsanreach@gmail.com`. |
-| `FEATURE_REQUEST_NOTIFY_FROM_NAME` | Display name in the `From:` header. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service-role key. Server-only; it bypasses RLS, so never expose it. |
+| `ADMIN_PASSWORD` | The password for `/admin/login`. |
+| `ADMIN_SESSION_SECRET` | 32+ character random string that signs the admin session cookie. Rotate it to log every admin out. |
+| `RESEND_API_KEY` | Resend API key. Without it, emails are skipped and logged. |
+| `FEATURE_REQUEST_NOTIFY_TO` | Who receives notifications. Defaults to the app's support address. |
+| `FEATURE_REQUEST_NOTIFY_FROM` | The `From:` header, e.g. `Ihsan <onboarding@resend.dev>`. |
 
 ## Database setup (one-time)
 
 In the Supabase SQL editor, run [`supabase/schema.sql`](supabase/schema.sql) then [`supabase/seed.sql`](supabase/seed.sql). Re-running seeds is idempotent.
 
-RLS can stay enabled on both tables — the server uses the service-role key, which bypasses RLS.
+RLS can stay enabled on both tables: the server uses the service-role key, which bypasses RLS.
 
 ## Routes
 
 ### Public
-- `/` — home (hero, phone showcase, download CTA)
-- `/about` — story + Hadith of Jibrīl + principles + timeline
-- `/privacy` — privacy policy
-- `/feature-request` — browse / vote / comment / submit; list + board views
+- `/`: home (hero, phone showcase, download CTA)
+- `/about`: story + Hadith of Jibrīl + principles + timeline
+- `/privacy`: privacy policy
+- `/feature-request`: browse / vote / comment / submit; list + board views
 
 ### Admin (hidden)
-- `/admin/login` — password form; not linked anywhere on the public site
-- `/admin` — dashboard. Returns a real 404 to unauthenticated visitors. Status changes, replies, delete, plus `?highlight=<id>` deep-link from emails.
+- `/admin/login`: password form; not linked anywhere on the public site
+- `/admin`: dashboard. Returns a real 404 to unauthenticated visitors. Status changes, replies, delete, plus `?highlight=<id>` deep-link from emails.
 
 ### API
-- `POST /api/feature-requests` — create request (JSON, or multipart when a bug screenshot is attached)
-- `POST /api/feature-requests/[id]/vote` — upvote/downvote
-- `POST /api/feature-requests/[id]/comments` — add public comment
-- `POST /api/admin/login` / `POST /api/admin/logout` — admin session
-- `PATCH /api/admin/feature-requests/[id]` — update status (admin)
-- `DELETE /api/admin/feature-requests/[id]` — remove request (admin)
-- `POST /api/admin/feature-requests/[id]/comments` — reply as Ihsan team (admin)
-- `GET /api/keepalive` — cheap one-row read for an external cron to keep the Supabase free-tier project from auto-pausing
+- `POST /api/feature-requests`: create request (JSON, or multipart when a bug screenshot is attached)
+- `POST /api/feature-requests/[id]/vote`: upvote/downvote
+- `POST /api/feature-requests/[id]/comments`: add public comment
+- `POST /api/admin/login` / `POST /api/admin/logout`: admin session
+- `PATCH /api/admin/feature-requests/[id]`: update status (admin)
+- `DELETE /api/admin/feature-requests/[id]`: remove request (admin)
+- `POST /api/admin/feature-requests/[id]/comments`: reply as Ihsan team (admin)
+- `GET /api/keepalive`: cheap one-row read for an external cron to keep the Supabase free-tier project from auto-pausing
 
 ## Notifications
 
 Every interaction emails `FEATURE_REQUEST_NOTIFY_TO`:
-- **New submission** — body, label, attribution; bug screenshots are attached and never persisted.
-- **Comment / reply** — sender and body.
-- **Upvote** — fires on every `+1` (downvotes are silent).
+- **New submission**: body, label, attribution; bug screenshots are attached and never persisted.
+- **Comment / reply**: sender and body.
+- **Upvote**: fires on every `+1` (downvotes are silent).
 
-Each email contains an `Open in admin: <NEXT_PUBLIC_SITE_URL>/admin?highlight=<id>` link.
+Each email contains an `Open in admin: <SITE_URL>/admin?highlight=<id>` link.
 
 ## Folder structure
 
 ```
 src/
 ├── app/
-│   ├── layout.tsx               # Root layout, Vercel Analytics + Speed Insights
+│   ├── layout.tsx               # Root layout
 │   ├── page.tsx                 # Home
 │   ├── about/                   # /about
 │   ├── privacy/                 # /privacy
@@ -98,7 +99,7 @@ src/
     ├── supabase.ts              # Service-role client (server-only)
     ├── feature-requests.ts      # Types + label/status metadata
     ├── feature-requests-store.ts# Supabase queries
-    ├── feature-requests-email.ts# Gmail SMTP notifications
+    ├── feature-requests-email.ts# Resend email notifications
     ├── admin-auth.ts            # HMAC-signed session cookies
     ├── constants.ts             # Site config
     └── ...                      # cn, features, timeline
@@ -129,6 +130,6 @@ free-tier project doesn't pause.
 
 ## Design system
 
-- **Palette**: deep ink black (`ink.950` → `ink.700`) + warm gold (`gold.200` → `gold.600`). See `tailwind.config.ts`.
+- **Palette**: deep ink black (`ink.950` to `ink.700`) + warm gold (`gold.200` to `gold.600`). See `tailwind.config.ts`.
 - **Material**: backdrop-blur glass cards (`<GlassCard>`), subtle borders, soft inner highlights.
 - **Motion**: Framer Motion for hero/section reveals, page-enter fade-up (`<PageEnter>`), autoplay feature rotation, hover micro-interactions.
