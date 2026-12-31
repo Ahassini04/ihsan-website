@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MessageSquarePlus, Shield, ArrowUpRight, Compass } from "lucide-react";
+import { Mail, MessageSquarePlus, Shield, ArrowUpRight, Compass, ScrollText } from "lucide-react";
 import { SITE } from "@/lib/constants";
 import { AppleLogo } from "@/components/ui/AppleLogo";
 
@@ -64,6 +64,9 @@ export function Footer() {
               </FooterLink>
               <FooterLink href="/privacy" icon={<Shield className="h-4 w-4" />}>
                 Privacy Policy
+              </FooterLink>
+              <FooterLink href="/terms" icon={<ScrollText className="h-4 w-4" />}>
+                Terms of Use
               </FooterLink>
             </FooterColumn>
 

@@ -1,10 +1,13 @@
-import type { LucideIcon } from "lucide-react";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { PageEnter } from "@/components/ui/PageEnter";
 import {
+  LegalLink,
+  LegalPage,
+  type LegalSection,
+} from "@/components/ui/LegalPage";
+import {
+  BookOpen,
   Globe,
   Lock,
-  Mail,
+  Mic,
   RefreshCw,
   UserRoundSearch,
 } from "lucide-react";
@@ -14,17 +17,7 @@ export const metadata = {
   description: "How Ihsan handles your information.",
 };
 
-const CONTACT_EMAIL = "ihsanreach@gmail.com";
-const LAST_UPDATED = "May 2026";
-
-type Section = {
-  id: string;
-  title: string;
-  icon: LucideIcon;
-  body: React.ReactNode;
-};
-
-const SECTIONS: Section[] = [
+const SECTIONS: LegalSection[] = [
   {
     id: "priority",
     title: "Your Privacy is Our Priority",
@@ -35,10 +28,77 @@ const SECTIONS: Section[] = [
         <strong className="font-semibold text-white">
           do not collect any personal data
         </strong>{" "}
-        through our app. Everything is stored locally on your device. We ensure
-        that any external libraries we use adhere to this same principle, so
-        your information remains secure and private on your device. Rest
-        assured, your data will never be shared with anyone.
+        through our app. What you enter and what you read is stored locally on
+        your device. We ensure that any external libraries we use adhere to this
+        same principle. Some Quran features use the internet, and the next two
+        sections say exactly what they send.
+      </p>
+    ),
+  },
+  {
+    id: "quran-content",
+    title: "Quran Content",
+    icon: BookOpen,
+    body: (
+      <div className="space-y-4">
+        <p>
+          The Arabic text of the Quran is inside the app. Translations, tafsir,
+          word meanings and recitation details come from{" "}
+          <LegalLink href="https://quran.foundation">Quran Foundation</LegalLink>
+          , the organisation behind Quran.com and QuranReflect, through its APIs.
+          We keep a copy of this content on our own server at
+          quran.ihsanpath.com. The app contacts that server when you use these
+          features, and once a day to keep your downloads correct.
+        </p>
+        <p>
+          You need no account, and we do not ask who you are. Each request
+          carries your IP address, as every internet request does, and an
+          anonymous key that Apple&rsquo;s App Attest service makes for the app
+          on your device. The key only proves that the request comes from the
+          real Ihsan app. We use both to protect the server from misuse, we do
+          not keep a log of these requests, and we do not link them to you.
+        </p>
+        <p>
+          Our server runs on Cloudflare, which handles your IP address to
+          deliver the content. See the{" "}
+          <LegalLink href="https://www.cloudflare.com/privacypolicy/">
+            Cloudflare privacy policy
+          </LegalLink>
+          . When you play or download a recitation, the audio comes straight
+          from the servers of Quran Foundation and its audio hosts, which also
+          see your IP address. See the{" "}
+          <LegalLink href="https://quran.com/privacy">
+            Quran.com privacy policy
+          </LegalLink>
+          .
+        </p>
+        <p>
+          What you read, your bookmarks, notes, marks and reading progress say
+          something about your faith, so we treat them as sensitive. They stay
+          on your device, and in your own iCloud or computer backup if you make
+          one. They are never sent to us or to Quran Foundation, and they are
+          never sold, used for advertising or used to train AI. You can delete
+          all of them by deleting the app.
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: "recite",
+    title: "Microphone and Recite",
+    icon: Mic,
+    body: (
+      <p>
+        Recite listens while you read aloud and marks your place on the page. It
+        starts only when you tap the microphone, and iOS asks for your
+        permission first. Your device recognises the speech itself where it can.
+        Where it cannot, the app asks you before it sends your voice to
+        Apple&rsquo;s speech recognition service, and Recite stays off if you
+        refuse. We never receive or keep your voice. See{" "}
+        <LegalLink href="https://www.apple.com/legal/privacy/">
+          Apple&rsquo;s privacy policy
+        </LegalLink>
+        . Recordings that you make to compare your reading stay on your device.
       </p>
     ),
   },
@@ -83,78 +143,12 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <main className="relative pt-24 sm:pt-32 md:pt-36 pb-20 sm:pb-24 min-h-screen">
-      <PageEnter className="mx-auto max-w-3xl px-5 sm:px-6">
-        <div className="text-center mb-10 sm:mb-12">
-          <h1 className="text-4xl md:text-6xl font-bold text-white tracking-tight leading-[1.05]">
-            Privacy{" "}
-            <span className="bg-gold-gradient bg-clip-text text-transparent">
-              Policy
-            </span>
-          </h1>
-          <p className="mt-4 text-xs sm:text-sm uppercase tracking-[0.18em] text-white/45">
-            Last updated · {LAST_UPDATED}
-          </p>
-        </div>
-
-        <GlassCard className="p-6 sm:p-8 md:p-10">
-          <div className="text-white/75 text-[15px] leading-relaxed">
-            <p className="text-white/85">
-              At Ihsan, we value your privacy and are committed to protecting
-              your personal information.
-            </p>
-
-            <div className="my-8 h-px bg-gradient-to-r from-transparent via-gold-300/30 to-transparent" />
-
-            <div className="space-y-10">
-              {SECTIONS.map((section) => {
-                const Icon = section.icon;
-                return (
-                  <section key={section.id} className="group">
-                    <header className="flex items-center gap-3 mb-3">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gold-300/25 bg-gold-300/[0.06] text-gold-200">
-                        <Icon className="h-4 w-4" strokeWidth={2} />
-                      </span>
-                      <h2 className="text-lg font-semibold text-white tracking-tight">
-                        {section.title}
-                      </h2>
-                    </header>
-                    <div className="pl-12 text-white/70 leading-relaxed">
-                      {section.body}
-                    </div>
-                  </section>
-                );
-              })}
-            </div>
-
-            <div className="my-10 h-px bg-gradient-to-r from-transparent via-gold-300/30 to-transparent" />
-
-            <section>
-              <header className="flex items-center gap-3 mb-3">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gold-gradient text-ink-950 shadow-gold-glow">
-                  <Mail className="h-4 w-4" strokeWidth={2.2} />
-                </span>
-                <h2 className="text-lg font-semibold text-white tracking-tight">
-                  Contact Us
-                </h2>
-              </header>
-              <div className="pl-12 text-white/70 leading-relaxed">
-                <p>
-                  If you have any questions or concerns about this Privacy
-                  Policy, please get in touch with us at{" "}
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="text-gold-100 underline decoration-gold-300/40 underline-offset-4 hover:decoration-gold-200 transition"
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                  .
-                </p>
-              </div>
-            </section>
-          </div>
-        </GlassCard>
-      </PageEnter>
-    </main>
+    <LegalPage
+      title="Privacy"
+      accent="Policy"
+      lastUpdated="December 2026"
+      intro="At Ihsan, we value your privacy and are committed to protecting your personal information."
+      sections={SECTIONS}
+    />
   );
 }
